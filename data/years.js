@@ -19,5 +19,14 @@ window.EXAM_YEARS = [
   { year: 1402, available: false },
   { year: 1403, available: false },
   { year: 1404, available: false },
-  { year: 1405, available: false }
+  {
+    year: 1405,
+    available: true,
+    title: "نوزدهمین دورهٔ آزمون پذیرش دانشجوی پزشکی از مقطع کارشناسی",
+    date: "آبان ۱۴۰۵",
+    questions: 200,
+    pages: 24,
+    duration: 240,
+    editNote: "این دفترچه از روی pdf استخراج و بازتایپ شده است برای اطمینان دفترچه اصلی رو برسی کنید"
+  }
 ];
