@@ -32,26 +32,51 @@
     return null;
   }
 
-  function latestAvailable() {
-    var best = null;
-    for (var i = 0; i < years.length; i++) {
-      if (years[i].available && (best === null || years[i].year > best)) best = years[i].year;
-    }
-    return best;
-  }
-
+  /* null یعنی صفحهٔ اصلی (انتخاب سال) */
   function currentYear() {
     var m = /^#y(\d{4})$/.exec(location.hash || "");
-    if (m) {
-      var y = +m[1];
-      if (metaOf(y)) return y;
-    }
-    return latestAvailable() || (years.length ? years[0].year : 1397);
+    if (!m) return null;
+    var y = +m[1];
+    return metaOf(y) ? y : null;
+  }
+
+  var LOGO_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7.2C10.5 6 8.4 5.5 4.6 5.5v11.3c3.8 0 5.9.5 7.4 1.7 1.5-1.2 3.6-1.7 7.4-1.7V5.5c-3.8 0-5.9.5-7.4 1.7z"/><path d="M12 7.2v11.3"/><path d="M8.3 9.4v3.2M6.7 11h3.2"/></svg>';
+
+  function renderHome() {
+    var cards = years.map(function (y) {
+      if (y.available) {
+        return (
+          '<button type="button" class="year-card" data-year="' + y.year + '">' +
+            '<span class="yc-year">' + fa(y.year) + "</span>" +
+            '<span class="yc-meta">' + esc(y.date) + " · " + fa(y.questions) + " سؤال</span>" +
+            '<span class="yc-badge yc-ready">آماده</span>' +
+          "</button>"
+        );
+      }
+      return (
+        '<div class="year-card pending">' +
+          '<span class="yc-year">' + fa(y.year) + "</span>" +
+          '<span class="yc-meta">دفترچهٔ این سال هنوز آماده نیست</span>' +
+          '<span class="yc-badge">در دست ساخت</span>' +
+        "</div>"
+      );
+    }).join("");
+
+    return (
+      '<div class="landing">' +
+        '<header class="hero">' +
+          '<div class="hero-logo">' + LOGO_SVG + "</div>" +
+          "<h1>دفترچه‌های سؤالات آزمون لیسانس به پزشکی</h1>" +
+          "<p>سال مورد نظر را انتخاب کنید تا سؤالات آن نمایش داده شود.</p>" +
+        "</header>" +
+        '<section class="year-grid" aria-label="سال‌های آزمون">' + cards + "</section>" +
+      "</div>"
+    );
   }
 
   function renderSidebar(active) {
     $("yearList").innerHTML = years.map(function (y) {
-      var meta = y.available ? fa(y.questions) + " سؤال · " + y.date : "در انتظار دفترچه";
+      var meta = y.available ? fa(y.questions) + " سؤال · " + y.date : "در دست ساخت";
       return (
         '<button type="button" class="year-btn' + (y.year === active ? " active" : "") + (y.available ? "" : " pending") +
         '" data-year="' + y.year + '">' +
@@ -63,13 +88,16 @@
   }
 
   function renderToolbar(year, hasBook) {
+    if (year === null) { $("toolbar").innerHTML = ""; return; }
     $("toolbar").innerHTML =
       '<div class="toolbar-title"><span class="dot"></span>دفترچهٔ سال ' + fa(year) + "</div>" +
+      '<div class="toolbar-actions">' +
+      '<button type="button" class="btn-back" data-home>فهرست سال‌ها</button>' +
       '<button type="button" class="btn-pdf" id="btnPdf"' + (hasBook ? "" : " disabled") + ">" +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
       '<path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 21h14"/></svg>' +
       "دریافت PDF" +
-      "</button>";
+      "</button></div>";
   }
 
   function renderQuestion(q) {
@@ -167,25 +195,21 @@
   }
 
   function renderEmpty(year) {
-    var latest = latestAvailable();
     return (
       '<div class="paper"><div class="empty">' +
-        '<div class="empty-mark">' + fa(year) + "</div>" +
-        "<h2>دفترچهٔ سال " + fa(year) + " هنوز اضافه نشده است</h2>" +
-        "<p>دفترچه‌ها یکی‌یکی اضافه می‌شوند. هر سال که آماده شود، سؤالاتش در همین صفحه نمایش داده می‌شود و دکمهٔ «دریافت PDF» فعال می‌شود.</p>" +
-        (latest && latest !== year
-          ? '<button type="button" class="btn-ghost" data-go="' + latest + '">رفتن به دفترچهٔ ' + fa(latest) + "</button>"
-          : "") +
+        "<p>دفترچهٔ سال " + fa(year) + " در دست ساخت</p>" +
       "</div></div>"
     );
   }
 
   function render() {
     var year = currentYear();
-    var meta = metaOf(year);
-    var html = renderBook(year, meta);
-    var hasBook = !!html;
+    var home = year === null;
+    var meta = home ? null : metaOf(year);
+    var html = home ? renderHome() : renderBook(year, meta);
+    var hasBook = !home && !!html;
 
+    document.body.classList.toggle("is-home", home);
     renderSidebar(year);
     renderToolbar(year, hasBook);
     $("content").innerHTML = html || renderEmpty(year);
@@ -214,8 +238,8 @@
   }
 
   document.addEventListener("click", function (e) {
-    var yearBtn = e.target.closest(".year-btn");
-    if (yearBtn) {
+    var yearBtn = e.target.closest(".year-btn, .year-card");
+    if (yearBtn && !yearBtn.disabled) {
       var y = yearBtn.getAttribute("data-year");
       if (location.hash === "#y" + y) {
         render();
@@ -223,6 +247,16 @@
         location.hash = "y" + y;
       }
       window.scrollTo(0, 0);
+      return;
+    }
+
+    var homeBtn = e.target.closest("[data-home]");
+    if (homeBtn) {
+      if (location.hash && location.hash !== "#") {
+        location.hash = "";
+      } else {
+        window.scrollTo(0, 0);
+      }
       return;
     }
 

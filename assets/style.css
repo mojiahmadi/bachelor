@@ -53,17 +53,18 @@ button { font-family: inherit; }
   flex-direction: column;
 }
 
-.brand { display: flex; align-items: center; gap: 11px; padding: 0 6px 18px; }
+.brand { display: flex; align-items: center; gap: 11px; padding: 0 6px 18px; color: inherit; text-decoration: none; }
 .brand-mark {
   width: 42px; height: 42px; flex: none;
   border-radius: 12px;
   background: linear-gradient(140deg, #14918a, #0b544f);
-  color: #fff; font-weight: 800; font-size: 1.2rem;
+  color: #fff;
   display: grid; place-items: center;
   box-shadow: 0 4px 12px rgba(15, 118, 110, .28);
 }
-.brand-title { font-weight: 800; font-size: 1.02rem; line-height: 1.5; }
-.brand-sub { font-size: .76rem; color: var(--muted); line-height: 1.5; }
+.brand-mark svg { width: 26px; height: 26px; }
+.brand-title { display: block; font-weight: 800; font-size: 1.02rem; line-height: 1.5; }
+.brand-sub { display: block; font-size: .76rem; color: var(--muted); line-height: 1.5; }
 
 .side-label {
   font-size: .74rem; color: var(--muted);
@@ -119,6 +120,19 @@ button { font-family: inherit; }
 }
 .toolbar-title { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: .95rem; color: #2b3b50; }
 .toolbar-title .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(15, 118, 110, .14); }
+.toolbar-actions { display: flex; align-items: center; gap: 8px; }
+.btn-back {
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid #d5dfe9;
+  background: #fff;
+  color: #33465c;
+  font-weight: 700;
+  font-size: .86rem;
+  cursor: pointer;
+  transition: border-color .15s, color .15s, background .15s;
+}
+.btn-back:hover { border-color: #a9d8d2; background: var(--accent-soft); color: var(--accent-dark); }
 
 .btn-pdf {
   display: inline-flex; align-items: center; gap: 8px;
@@ -338,31 +352,101 @@ button { font-family: inherit; }
 }
 
 /* ---------- سال بدون دفترچه ---------- */
-.empty { text-align: center; padding: 56px 16px 48px; }
-.empty-mark {
-  width: 82px; height: 82px;
-  margin: 0 auto 16px;
-  border-radius: 24px;
-  background: var(--accent-soft);
-  border: 1px solid #cbe6e2;
-  color: var(--accent-dark);
-  font-size: 1.5rem;
-  font-weight: 800;
+.empty { text-align: center; padding: 48px 16px; }
+.empty p { margin: 0; font-size: 1.05rem; font-weight: 700; color: var(--muted); }
+
+/* ---------- صفحهٔ اصلی ---------- */
+.is-home .sidebar, .is-home .toolbar { display: none; }
+
+.landing { max-width: 930px; margin: 0 auto; padding: 30px 24px 10px; }
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  padding: 34px 24px 30px;
+  border-radius: 22px;
+  color: #fff;
+  background: linear-gradient(135deg, #128079 0%, #0b544f 58%, #123340 100%);
+  box-shadow: 0 12px 30px rgba(11, 84, 79, .22);
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  left: -70px; top: -90px;
+  width: 240px; height: 240px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .07);
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  left: 60px; bottom: -110px;
+  width: 190px; height: 190px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .05);
+}
+.hero > * { position: relative; z-index: 1; }
+.hero-logo {
+  width: 68px; height: 68px;
+  margin: 0 auto 14px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, .14);
+  border: 1px solid rgba(255, 255, 255, .26);
   display: grid; place-items: center;
 }
-.empty h2 { margin: 0 0 6px; font-size: 1.15rem; color: var(--ink); }
-.empty p { margin: 0 auto 18px; max-width: 430px; color: var(--muted); font-size: .9rem; line-height: 2; }
-.btn-ghost {
-  padding: 8px 18px;
-  border-radius: 12px;
-  border: 1px solid #b9dcd7;
-  background: var(--accent-soft);
-  color: var(--accent-dark);
-  font-weight: 700;
-  font-size: .9rem;
-  cursor: pointer;
+.hero-logo svg { width: 38px; height: 38px; }
+.hero h1 { margin: 0 0 8px; font-size: 1.6rem; font-weight: 800; line-height: 1.7; }
+.hero p { margin: 0; font-size: .95rem; opacity: .9; line-height: 1.9; }
+
+.year-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
+  margin-top: 22px;
 }
-.btn-ghost:hover { background: #d9efec; }
+.year-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: stretch;
+  text-align: right;
+  padding: 16px 18px;
+  border: 1px solid #e0e7ef;
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 4px 14px rgba(20, 40, 60, .05);
+  cursor: pointer;
+  transition: transform .14s, border-color .14s, box-shadow .14s;
+}
+button.year-card:hover {
+  transform: translateY(-2px);
+  border-color: #a9d8d2;
+  box-shadow: 0 10px 22px rgba(15, 118, 110, .14);
+}
+.yc-year { font-weight: 800; font-size: 1.3rem; line-height: 1.6; }
+.yc-meta { font-size: .78rem; color: var(--muted); line-height: 1.8; }
+.yc-badge {
+  align-self: flex-start;
+  margin-top: 8px;
+  padding: 2px 11px;
+  border-radius: 999px;
+  font-size: .72rem;
+  font-weight: 700;
+  line-height: 1.9;
+  background: #eef2f6;
+  color: #6b7b8f;
+}
+.yc-ready { background: var(--accent-soft); color: var(--accent-dark); }
+.year-card.pending {
+  background: #f7f9fb;
+  border-style: dashed;
+  box-shadow: none;
+  cursor: default;
+}
+.year-card.pending .yc-year { color: #7c8a9c; }
+.year-card.pending .yc-meta { color: #9aa7b6; }
 
 /* ---------- بازگشت به بالا ---------- */
 .to-top {
@@ -464,6 +548,17 @@ button { font-family: inherit; }
   .cover h1 { font-size: 1.32rem; }
   .opts-short { grid-template-columns: 1fr; }
   .q-text { text-align: right; }
+  .landing { padding: 14px 12px 6px; }
+  .hero { padding: 24px 16px 22px; border-radius: 18px; }
+  .hero h1 { font-size: 1.22rem; }
+  .hero p { font-size: .86rem; }
+  .year-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 14px; }
+  .year-card { padding: 12px 12px; border-radius: 14px; }
+  .yc-year { font-size: 1.12rem; }
+  .yc-meta { font-size: .7rem; }
+  .toolbar-actions { gap: 6px; }
+  .btn-back { padding: 7px 11px; font-size: .78rem; }
+  .btn-pdf { padding: 8px 13px; font-size: .84rem; }
 }
 
 /* ---------- چاپ / خروجی PDF ---------- */
@@ -491,7 +586,7 @@ button { font-family: inherit; }
     print-color-adjust: exact;
   }
   .cover h1 { font-size: 19pt; }
-  .badge, .q-num, .subject-range, .case, .opts li, .figure-note, .figure-chart, .empty-mark {
+  .badge, .q-num, .subject-range, .case, .opts li, .figure-note, .figure-chart {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
